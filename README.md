@@ -4,21 +4,21 @@ Portal e enciclopédia moderna dedicada ao universo do Blues — reconstruído a
 
 ## Recursos
 
-- **177 artistas catalogados** (144 internacionais, 30 brasileiros e 3 argentinos)
-- **176 vídeos do YouTube** integrados com miniaturas e player responsivo `16:9`
-- **177 páginas HTML individuais** otimizadas para SEO (Open Graph, Twitter Cards e Schema.org)
+- **176 artistas catalogados** (144 internacionais, 29 brasileiros e 3 argentinos)
+- **175 vídeos do YouTube** integrados com miniaturas e player responsivo `16:9`
+- **176 páginas HTML individuais** otimizadas para SEO (Open Graph, Twitter Cards e Schema.org)
 - **102 arquivos históricos da Bibliografia (`Biblio`)** preservados em UTF-8
 - **Página especial da banda Dr. Blues** (`dr-blues.html`) com histórico em português e inglês
 - **Busca instantânea** por nome, origem ou biografia, com atalho `/` ou `Ctrl+K`
 - **Filtros** por categoria (`Todos`, `Internacional`, `Brasil`, `Argentina`) e barra alfabética `A–Z`
-- **`sitemap.xml` (179 URLs)**, **`robots.txt`** e **`favicon.svg`** prontos para produção
+- **`sitemap.xml` (178 URLs)**, **`robots.txt`** e **`favicon.svg`** prontos para produção
 
 ## Estrutura
 
 ```text
 ├── index.html          # Página principal do portal
 ├── dr-blues.html       # Especial da banda Dr. Blues
-├── artistas/           # 177 páginas HTML individuais (SEO)
+├── artistas/           # 176 páginas HTML individuais (SEO)
 ├── css/style.css       # Design system responsivo (dark + âmbar/dourado)
 ├── js/app.js           # Busca, filtros, modal e navegação
 ├── data/               # Catálogo em JSON (artists.json, biblio.json, drblues.json, meta.json)
