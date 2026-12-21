@@ -1,0 +1,35 @@
+{
+  "totalArtists": 174,
+  "byCategory": {
+    "Internacional": 144,
+    "Brasil": 27,
+    "Argentina": 3
+  },
+  "withVideo": 173,
+  "collaborators": {
+    "creator": "Nelson Prado Junior",
+    "tribute": "Prof. Newton Prado",
+    "band": "Dr. Blues",
+    "contributors": [
+      "Chico Blues",
+      "Helton Ribeiro (Revista Blues and Jazz)",
+      "Luiz Fernando Lisboa",
+      "Antonio Carlos Cabrera"
+    ],
+    "thanks": [
+      "Paulo Meyer",
+      "Danny Vincent",
+      "Nuno Mindelis",
+      "André Christovam",
+      "Banda Dr. Blues",
+      "Marcos Otaviano",
+      "Irmandade do Blues",
+      "Julio Cesar Kull",
+      "Alexandre Vazzolla",
+      "Simone Mendonça"
+    ]
+  },
+  "domain": "bluesstars.com.br",
+  "email": "contato@bluesstars.com.br",
+  "legacyDomain": "ibs.lat"
+}
