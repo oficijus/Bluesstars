@@ -343,7 +343,7 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bluesstars.com.br/artistas/dr-feelgood-fernando-noronha.html</loc>
+    <loc>https://bluesstars.com.br/artistas/dr-feelgood.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -413,6 +413,12 @@
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bluesstars.com.br/artistas/fernando-noronha.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://bluesstars.com.br/artistas/floyd-dixon.html</loc>
@@ -877,7 +883,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://bluesstars.com.br/artistas/rui-bueno-e-mr-mojo-sergio-duarte-solon-fishbone.html</loc>
+    <loc>https://bluesstars.com.br/artistas/rui-bueno-e-mr-mojo.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -893,6 +899,12 @@
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bluesstars.com.br/artistas/sergio-duarte.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://bluesstars.com.br/artistas/sippie-wallace.html</loc>
@@ -917,6 +929,12 @@
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bluesstars.com.br/artistas/solon-fishbone.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://bluesstars.com.br/artistas/son-house.html</loc>
