@@ -6,7 +6,7 @@ Portal e enciclopédia moderna dedicada ao universo do Blues — reconstruído a
 
 - **176 artistas catalogados** (144 internacionais, 29 brasileiros e 3 argentinos)
 - **175 vídeos do YouTube** integrados com miniaturas e player responsivo `16:9`
-- **Dicionário do Blues A–Z** com **487 verbetes** históricos (268 biografias em inglês prontas para tradução em lotes, 338 discografias e 118 registros de referência)
+- **Dicionário do Blues A–Z** com **487 verbetes** históricos (268 biografias 100% traduzidas para português, 338 discografias e 118 registros de referência)
 - **176 páginas HTML individuais** otimizadas para SEO (Open Graph, Twitter Cards e Schema.org), incluindo **discografia selecionada** em 17 artistas correspondentes
 - **102 arquivos históricos da Bibliografia (`Biblio`)** preservados em UTF-8
 - **Página especial da banda Dr. Blues** (`dr-blues.html`) com histórico em português e inglês
