@@ -50,6 +50,7 @@
         <a href="#inicio" class="active">Início</a>
         <a href="#destaques">Destaques</a>
         <a href="#enciclopedia">Enciclopédia</a>
+        <a href="#dicionario">Dicionário</a>
         <a href="#bibliografia">Bibliografia</a>
         <a href="dr-blues.html">Dr. Blues</a>
         <a href="#sobre">Sobre</a>
@@ -194,6 +195,54 @@
       </div>
     </section>
 
+    <!-- Dicionário / Enciclopédia Completa -->
+    <section class="section section-alt" id="dicionario">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Base enciclopédica histórica</div>
+            <h2>Dicionário do Blues (A–Z)</h2>
+            <p>
+              Acervo complementar com <strong id="dictTotalCount">487</strong> artistas catalogados, discografias e textos biográficos históricos.
+              <span class="lang-badge" style="margin-left:6px;">Original em inglês · tradução em progresso</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="dictSearchInput" placeholder="Buscar artista, estilo ou álbum no dicionário…" autocomplete="off" aria-label="Buscar no dicionário do blues">
+            </div>
+
+            <div class="category-tabs" id="dictFilterTabs" role="tablist" aria-label="Filtros do dicionário">
+              <button type="button" class="pill active" data-dict-filter="ALL" role="tab" aria-selected="true">Todos</button>
+              <button type="button" class="pill" data-dict-filter="BIO" role="tab" aria-selected="false">Com biografia</button>
+              <button type="button" class="pill" data-dict-filter="DISCO" role="tab" aria-selected="false">Com discografia</button>
+              <button type="button" class="pill" data-dict-filter="LINKED" role="tab" aria-selected="false">No portal (com vídeo)</button>
+            </div>
+          </div>
+
+          <div class="alpha-bar" id="dictAlphaBar" aria-label="Filtro alfabético do dicionário"></div>
+        </div>
+
+        <div class="results-meta">
+          <span id="dictResultsCount">Carregando dicionário…</span>
+          <button type="button" id="dictClearBtn" style="color: var(--gold-light); font-weight: 600; display: none;">Limpar filtros</button>
+        </div>
+
+        <div class="dict-grid" id="dictGrid"></div>
+
+        <div class="load-more-wrap">
+          <button type="button" class="btn btn-ghost" id="dictLoadMoreBtn" style="display:none;">Carregar mais verbetes</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Banner comunidade -->
     <section class="section" style="padding-top: 0;">
       <div class="container">
@@ -329,6 +378,7 @@
             <li><a href="#destaques">Lendas em Destaque</a></li>
             <li><a href="#brasil">Blues Brasileiro</a></li>
             <li><a href="#enciclopedia">Enciclopédia A–Z</a></li>
+            <li><a href="#dicionario">Dicionário Completo</a></li>
             <li><a href="#bibliografia">Bibliografia Histórica</a></li>
             <li><a href="dr-blues.html">Banda Dr. Blues</a></li>
             <li><a href="#links">Links Recomendados</a></li>
@@ -372,10 +422,35 @@
       <div class="modal-content">
         <h2 id="modalTitle"></h2>
         <div class="bio-text" id="modalBio"></div>
+        <div id="modalDisco"></div>
         <div class="modal-nav">
           <button type="button" class="btn btn-ghost" id="prevArtistBtn">← Anterior</button>
           <button type="button" class="btn btn-ghost" id="nextArtistBtn">Próximo →</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encyclopedia Entry Modal -->
+  <div class="modal-backdrop" id="dictModal" role="dialog" aria-modal="true" aria-labelledby="dictModalTitle">
+    <div class="modal">
+      <div class="modal-topbar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0;">
+          <span class="lang-badge" id="dictModalLang">Biografia em inglês</span>
+          <span id="dictModalStyle" style="font-size:0.82rem; color:var(--text-muted);"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="pill" id="dictOpenVideoBtn" style="padding:6px 14px; display:none; border-color:var(--border-gold); color:var(--gold-light);">Ver com vídeo ↗</button>
+          <button type="button" class="modal-close" id="closeDictModalBtn" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-content">
+        <h2 id="dictModalTitle"></h2>
+        <div id="dictModalRefs" style="font-size:0.9rem; color:var(--gold-light); margin-bottom:16px;"></div>
+        <div class="bio-text" id="dictModalBio"></div>
+        <div id="dictModalDisco"></div>
       </div>
     </div>
   </div>

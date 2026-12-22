@@ -1131,11 +1131,116 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transform: translateX(-50%) translateY(0);
 }
 
+/* Dictionary & Discography */
+.lang-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(76, 139, 245, 0.14);
+  color: #9ec0ff;
+  border: 1px solid rgba(76, 139, 245, 0.32);
+}
+
+.dict-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.dict-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.dict-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold);
+  background: var(--bg-card-hover);
+}
+
+.dict-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  margin: 0;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.dict-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.dict-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mini-badge.gold {
+  color: var(--gold-light);
+  border-color: rgba(224, 169, 74, 0.35);
+  background: rgba(224, 169, 74, 0.08);
+}
+
+.mini-badge.blue {
+  color: #9ec0ff;
+  border-color: rgba(76, 139, 245, 0.35);
+  background: rgba(76, 139, 245, 0.08);
+}
+
+.disco-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px 14px;
+}
+
+.disco-list li {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: #e6dfd5;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; }
   .featured-grid, .artist-grid { grid-template-columns: repeat(3, 1fr); }
-  .three-col { grid-template-columns: repeat(2, 1fr); }
+  .three-col, .dict-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 780px) {
@@ -1156,7 +1261,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .mobile-menu-btn { display: flex; }
   .search-trigger span.label, .kbd { display: none; }
   .featured-grid, .artist-grid { grid-template-columns: repeat(2, 1fr); }
-  .two-col, .three-col, .footer-grid { grid-template-columns: 1fr; }
+  .two-col, .three-col, .dict-grid, .footer-grid { grid-template-columns: 1fr; }
   .modal-content { padding: 24px 20px; }
   .amp-banner { padding: 32px 24px; }
 }

@@ -34,7 +34,13 @@
     letter: 'ALL',
     query: '',
     visibleCount: PAGE_SIZE,
-    currentSlug: null
+    currentSlug: null,
+    dict: [],
+    dictFiltered: [],
+    dictFilter: 'ALL',
+    dictLetter: 'ALL',
+    dictQuery: '',
+    dictVisibleCount: 30
   };
 
   // DOM helpers
@@ -282,6 +288,18 @@
     catEl.className = `card-cat-tag ${catClass(artist.category)}`;
     $('modalCountry').textContent = artist.country;
     $('modalBio').innerHTML = formatBioHtml(artist.bio);
+    const modalDisco = $('modalDisco');
+    if (modalDisco) {
+      if (Array.isArray(artist.discography) && artist.discography.length) {
+        modalDisco.innerHTML = `
+          <section class="discography-section" style="margin-top:28px; padding-top:22px; border-top:1px solid var(--border);">
+            <h3 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 12px; color:var(--gold-light);">Discografia selecionada (${artist.discography.length})</h3>
+            <ul class="disco-list">${artist.discography.map(al => `<li>${escapeHtml(al)}</li>`).join('')}</ul>
+          </section>`;
+      } else {
+        modalDisco.innerHTML = '';
+      }
+    }
     const fullBtn = $('fullPageBtn');
     if (fullBtn) fullBtn.href = `artistas/${encodeURIComponent(artist.slug)}.html`;
 
@@ -460,6 +478,7 @@
       if (e.key === 'Escape') {
         closeCmdSearch();
         closeArtistModal();
+        closeDictModal();
       } else if ((e.key === '/' && tag !== 'input' && tag !== 'textarea') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         openCmdSearch();
@@ -513,27 +532,253 @@
     });
   }
 
+  // === Dicionário / Enciclopédia Completa ===
+  function renderDictAlphaBar() {
+    const bar = $('dictAlphaBar');
+    if (!bar) return;
+    const available = new Set(state.dict.map(d => d.letter));
+    bar.innerHTML = '';
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `alpha-btn${state.dictLetter === 'ALL' ? ' active' : ''}`;
+    allBtn.textContent = 'Todos';
+    allBtn.addEventListener('click', () => {
+      state.dictLetter = 'ALL';
+      state.dictVisibleCount = 30;
+      applyDictFilters();
+    });
+    bar.appendChild(allBtn);
+
+    ALPHABET.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `alpha-btn${state.dictLetter === ch ? ' active' : ''}`;
+      btn.textContent = ch;
+      btn.disabled = !available.has(ch);
+      btn.addEventListener('click', () => {
+        state.dictLetter = ch;
+        state.dictVisibleCount = 30;
+        applyDictFilters();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function applyDictFilters() {
+    const q = normalize(state.dictQuery.trim());
+    state.dictFiltered = state.dict.filter(d => {
+      if (state.dictFilter === 'BIO' && !d.hasBio && !d.bioPt) return false;
+      if (state.dictFilter === 'DISCO' && !d.hasDiscography) return false;
+      if (state.dictFilter === 'LINKED' && !d.siteSlug) return false;
+      if (state.dictLetter !== 'ALL' && d.letter !== state.dictLetter) return false;
+      if (q) {
+        const hay = normalize(`${d.name} ${d.style || ''} ${(d.discography || []).join(' ')}`);
+        if (!hay.includes(q) && !normalize(d.bioPt || d.bioEn || '').includes(q)) return false;
+      }
+      return true;
+    });
+    renderDictAlphaBar();
+    renderDictGrid();
+  }
+
+  function renderDictGrid() {
+    const grid = $('dictGrid');
+    const countEl = $('dictResultsCount');
+    const clearBtn = $('dictClearBtn');
+    const loadMoreBtn = $('dictLoadMoreBtn');
+    if (!grid || !countEl) return;
+
+    grid.innerHTML = '';
+    const total = state.dictFiltered.length;
+    const isFiltered = state.dictFilter !== 'ALL' || state.dictLetter !== 'ALL' || state.dictQuery.trim() !== '';
+    if (clearBtn) clearBtn.style.display = isFiltered ? 'inline-block' : 'none';
+    countEl.textContent = total === 1 ? '1 verbete encontrado' : `${total} verbetes encontrados`;
+
+    if (total === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p style="margin:0;">Nenhum verbete encontrado no dicionário.</p></div>`;
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+      return;
+    }
+
+    const slice = state.dictFiltered.slice(0, state.dictVisibleCount);
+    const frag = document.createDocumentFragment();
+    slice.forEach(item => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'dict-card';
+      const preview = item.bioPt || item.bioEn || (item.refs && item.refs.length ? `Veja também: ${item.refs.join(', ')}` : (item.hasDiscography ? `${item.discography.length} registro(s) na discografia.` : 'Registro de referência no acervo histórico.'));
+      card.innerHTML = `
+        <h3>${escapeHtml(item.name)}</h3>
+        <p>${escapeHtml(preview)}</p>
+        <div class="dict-badges">
+          ${item.hasBio || item.bioPt ? `<span class="mini-badge blue">${item.bioPt ? 'PT-BR' : 'Bio EN'}</span>` : ''}
+          ${item.hasDiscography ? `<span class="mini-badge">${item.discography.length} álbum(ns)</span>` : ''}
+          ${item.siteSlug ? `<span class="mini-badge gold">Com vídeo</span>` : ''}
+        </div>
+      `;
+      card.addEventListener('click', () => openDictModal(item));
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+
+    if (loadMoreBtn) {
+      if (total > state.dictVisibleCount) {
+        loadMoreBtn.style.display = 'inline-flex';
+        loadMoreBtn.textContent = `Carregar mais (${total - state.dictVisibleCount} restantes)`;
+      } else {
+        loadMoreBtn.style.display = 'none';
+      }
+    }
+  }
+
+  function openDictModal(item) {
+    const modal = $('dictModal');
+    if (!modal) return;
+    $('dictModalTitle').textContent = item.name;
+    const langEl = $('dictModalLang');
+    if (item.bioPt) {
+      langEl.textContent = 'Biografia em português';
+      langEl.style.display = 'inline-flex';
+    } else if (item.bioEn) {
+      langEl.textContent = 'Biografia em inglês';
+      langEl.style.display = 'inline-flex';
+    } else {
+      langEl.textContent = 'Registro do acervo';
+      langEl.style.display = 'inline-flex';
+    }
+
+    $('dictModalStyle').textContent = item.style ? `Estilo: ${item.style}` : '';
+    const refsEl = $('dictModalRefs');
+    refsEl.textContent = item.refs && item.refs.length ? `Ver também: ${item.refs.join(', ')}` : '';
+
+    const bioText = item.bioPt || item.bioEn;
+    $('dictModalBio').innerHTML = bioText
+      ? formatBioHtml(bioText)
+      : '<p>Verbete de referência do acervo histórico (sem biografia expandida ainda).</p>';
+
+    const discoEl = $('dictModalDisco');
+    if (item.discography && item.discography.length) {
+      discoEl.innerHTML = `
+        <section class="discography-section" style="margin-top:26px; padding-top:20px; border-top:1px solid var(--border);">
+          <h3 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 12px; color:var(--gold-light);">Discografia (${item.discography.length})</h3>
+          <ul class="disco-list">${item.discography.map(al => `<li>${escapeHtml(al)}</li>`).join('')}</ul>
+        </section>`;
+    } else {
+      discoEl.innerHTML = '';
+    }
+
+    const vidBtn = $('dictOpenVideoBtn');
+    if (item.siteSlug) {
+      vidBtn.style.display = 'inline-flex';
+      vidBtn.onclick = () => {
+        closeDictModal();
+        openArtistModal(item.siteSlug);
+      };
+    } else {
+      vidBtn.style.display = 'none';
+      vidBtn.onclick = null;
+    }
+
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDictModal() {
+    const modal = $('dictModal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    if (!$('artistModal').classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function bindDictEvents() {
+    const search = $('dictSearchInput');
+    if (search) {
+      search.addEventListener('input', (e) => {
+        state.dictQuery = e.target.value;
+        state.dictVisibleCount = 30;
+        applyDictFilters();
+      });
+    }
+
+    document.querySelectorAll('#dictFilterTabs .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dictFilterTabs .pill').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        state.dictFilter = btn.dataset.dictFilter;
+        state.dictVisibleCount = 30;
+        applyDictFilters();
+      });
+    });
+
+    const clearBtn = $('dictClearBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.dictFilter = 'ALL';
+        state.dictLetter = 'ALL';
+        state.dictQuery = '';
+        state.dictVisibleCount = 30;
+        if (search) search.value = '';
+        document.querySelectorAll('#dictFilterTabs .pill').forEach(b => {
+          const active = b.dataset.dictFilter === 'ALL';
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        applyDictFilters();
+      });
+    }
+
+    const loadMore = $('dictLoadMoreBtn');
+    if (loadMore) {
+      loadMore.addEventListener('click', () => {
+        state.dictVisibleCount += 30;
+        renderDictGrid();
+      });
+    }
+
+    const closeBtn = $('closeDictModalBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeDictModal);
+    const modal = $('dictModal');
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeDictModal();
+      });
+    }
+  }
+
   async function init() {
     bindEvents();
+    bindDictEvents();
     try {
-      const [artistsRes, metaRes, biblioRes] = await Promise.all([
+      const [artistsRes, metaRes, biblioRes, dictRes] = await Promise.all([
         fetch('data/artists.json'),
         fetch('data/meta.json'),
-        fetch('data/biblio.json').catch(() => null)
+        fetch('data/biblio.json').catch(() => null),
+        fetch('data/encyclopedia.json').catch(() => null)
       ]);
       state.artists = await artistsRes.json();
       const meta = await metaRes.json();
       const biblio = biblioRes && biblioRes.ok ? await biblioRes.json() : [];
+      state.dict = dictRes && dictRes.ok ? await dictRes.json() : [];
 
       $('statTotal').textContent = meta.totalArtists;
       $('statVideos').textContent = meta.withVideo;
       $('statBrasil').textContent = meta.byCategory.Brasil;
+      const dictTotal = $('dictTotalCount');
+      if (dictTotal && state.dict.length) dictTotal.textContent = state.dict.length;
 
       renderSpotlight();
       renderFeaturedSections();
       renderBiblio(biblio);
       renderCredits(meta);
       applyFilters();
+      applyDictFilters();
       handleInitialHash();
     } catch (err) {
       $('resultsCount').textContent = 'Erro ao carregar o acervo. Abra o site via servidor HTTP (ex.: npx serve ou hospedagem).';
