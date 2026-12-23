@@ -458,14 +458,40 @@
 
     $('shareArtistBtn').addEventListener('click', async () => {
       if (!state.currentSlug) return;
-      const url = `${location.origin}${location.pathname}#artista=${encodeURIComponent(state.currentSlug)}`;
+      const url = `https://bluesstars.com.br/artistas/${encodeURIComponent(state.currentSlug)}.html`;
       try {
         await navigator.clipboard.writeText(url);
-        showToast('Link copiado!');
+        showToast('Link da página copiado!');
       } catch {
-        showToast('Link pronto na barra de endereço.');
+        showToast(url);
       }
     });
+
+    const fbBtn = $('copyFbPostBtn');
+    if (fbBtn) {
+      fbBtn.addEventListener('click', async () => {
+        if (!state.currentSlug) return;
+        const artist = state.artists.find(a => a.slug === state.currentSlug);
+        if (!artist) return;
+        const url = `https://bluesstars.com.br/artistas/${encodeURIComponent(artist.slug)}.html`;
+        const bioClean = (artist.bio || '').replace(/\n{3,}/g, '\n\n').trim();
+        const lines = [
+          `🎸 ${artist.name} (${artist.category})`,
+          '',
+          bioClean
+        ];
+        if (Array.isArray(artist.discography) && artist.discography.length) {
+          lines.push('', `💿 Discografia: ${artist.discography.slice(0, 8).join(' • ')}${artist.discography.length > 8 ? ' ...' : ''}`);
+        }
+        lines.push('', `▶ Assista ao vídeo e veja a página completa: ${url}`, '', '#Blues #InternetBluesStars #BluesStars');
+        try {
+          await navigator.clipboard.writeText(lines.join('\n'));
+          showToast('Post pronto p/ Facebook copiado!');
+        } catch {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+      });
+    }
 
     $('openCmdSearch').addEventListener('click', openCmdSearch);
     $('cmdBackdrop').addEventListener('click', (e) => {

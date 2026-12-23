@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Sippie Wallace</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>Sippie Wallace, nascido em 23 de fevereiro de 1944, em Beaumont, Texas, foi um dos mais influentes guitarristas de blues e rock da sua geração. Desde jovem, Winter mostrou um talento excepcional para a música, influenciado por artistas como Muddy Waters e B.B. King. Ele começou a tocar guitarra aos 12 anos e, ao longo de sua adolescência, desenvolveu um estilo distintivo que combinava blues tradicional com rock.Em 1969, Johnny Winter ganhou reconhecimento nacional com seu álbum de estreia, &quot;Johnny Winter&quot;, que apresentou sua técnica de guitarra impressionante e vocais potentes. O álbum foi aclamado pela crítica e estabeleceu Winter como um dos principais nomes do blues rock. Seu estilo característico, que incluía riffs rápidos e uma vibe intensa, rapidamente conquistou fãs e críticos.Winter também se destacou pela sua habilidade em tocar guitarra slide, um elemento que se tornou uma assinatura em seu trabalho. Ele foi um defensor do blues tradicional e trabalhou incansavelmente para trazer artistas de blues clássicos, como Muddy Waters, para um público mais amplo. Juntos, eles lançaram álbuns memoráveis que ajudaram a revitalizar o interesse pelo gênero nos anos 70.Ao longo de sua carreira, Johnny Winter lançou uma série de álbuns de sucesso e se apresentou em festivais e casas de show ao redor do mundo, sendo conhecido por suas performances energéticas e apaixonadas. Apesar de enfrentar desafios pessoais, incluindo problemas de saúde e dependência de substâncias, sua dedicação à música nunca vacilou.Winter recebeu vários prêmios ao longo de sua vida, incluindo prêmios da Blues Foundation e um lugar no Hall da Fama do Blues. Ele continuou a gravar e se apresentar até sua morte em 16 de julho de 2014, deixando um legado duradouro no mundo do blues e inspirando gerações futuras de músicos.Johnny Winter não foi apenas um virtuoso da guitarra, mas também um verdadeiro embaixador do blues, cuja paixão e autenticidade continuam a ressoar com os amantes da música em todo o mundo.</p>
           </div>
@@ -194,5 +200,32 @@ Sippie Wallace b. Beulah Thomas, 1 November 1898, Houston, Texas, USA, d. 1 Nove
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>

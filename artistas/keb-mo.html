@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Keb'Mo</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>Nascido e criado em Compton, Keb' iniciou sua notável jornada aos 21 anos, quando conseguiu seu primeiro trabalho significativo tocando com o violinista do Jefferson Airplane, Papa John Creach. Por 20 anos, Keb' trabalhou principalmente nos bastidores, estabelecendo-se como um guitarrista, compositor e arranjador respeitado, com um dom único para conectar o passado e o presente em seu jeito evocativo de tocar e cantar. Embora tenha gravado um álbum único em 1980 sob seu nome de nascimento, Kevin Moore, foi somente em 1994 que ele apresentou o mundo a Keb' Mo' com o lançamento de seu aclamado álbum de estreia homônimo. Os críticos rapidamente notaram a abordagem moderna e inovadora de Keb' aos sons da velha guarda, e dois anos depois, ele recebeu seu primeiro Prêmio GRAMMY® de Melhor Álbum de Blues Contemporâneo com Just Like You. Nas décadas seguintes, Keb' levaria para casa mais quatro prêmios GRAMMY®, lideraria a parada de blues da Billboard sete vezes, se apresentaria em todos os lugares, desde o Carnegie Hall até a Casa Branca, colaboraria com muitos, incluindo Taj Mahal, Willie Nelson, Bonnie Raitt, The Chicks e Lyle Lovett; teria composições gravadas e sampleadas por artistas tão diversos como B.B. King, Zac Brown e BTS; lançaria guitarras exclusivas com Gibson e Martin; comporia música para séries de televisão como Mike and Molly, Memphis Beat, B Positive e Martha Stewart Living; e ganharia o prêmio da Americana Music Association de 2021 por Lifetime Achievement in Performance (Realização pelo Conjunto da Obra).</p>
             <p>Além de sua extraordinária produção musical, Keb' também se estabeleceu como uma presença cativante na tela ao longo dos anos, aparecendo como ele mesmo em The Blues de Martin Scorcese, The West Wing de Aaron Sorkin e até mesmo na icônica série infantil Sesame Street. Ele mostrou suas habilidades de atuação em uma ampla variedade de projetos, também, interpretando Robert Johnson no documentário de 1998 Can't You Hear The Wind Howl, Howlin' Wolf em Sun Records da CMT e o fantasmal bluesman Possum no filme Honeydripper de John Sayles de 2007. Presença constante na TV noturna e em palcos de premiações, Keb' também se apresentou no Letterman, Leno, Conan, Colbert e Austin City Limits, além de aparecer em transmissões televisionadas nacionalmente do The Kennedy Center, The Ryman Auditorium e Eric Clapton's Crossroads Festival.</p>
@@ -189,5 +195,32 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>

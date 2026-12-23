@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Chuck Berry</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>Chuck Berry (1926-2017) é amplamente reconhecido como um dos pioneiros do rock and roll e uma figura seminal na música americana, cuja influência transcendeu gerações e estilos musicais. Nascido Charles Edward Anderson Berry em 18 de outubro de 1926, em St. Louis, Missouri, Berry cresceu em um ambiente familiar musical, sendo influenciado por artistas de blues, jazz e gospel. Desde jovem, ele demonstrou um talento natural para a música, aprendendo a tocar violão e se apresentando em sua igreja local.</p>
             <p>Na década de 1950, Berry começou a gravar suas músicas e rapidamente se destacou na cena musical. Seu primeiro grande sucesso, &quot;Maybellene&quot;, lançado em 1955, tornou-se um marco na história do rock and roll, combinando elementos de rhythm and blues com uma abordagem enérgica e inovadora. A canção não apenas alcançou o topo das paradas, mas também estabeleceu Berry como um compositor talentoso, capaz de contar histórias envolventes através de suas letras.</p>
@@ -200,5 +206,32 @@ Nascido Charles Edward Anderson Berry, 18/10/26, St. Louis, Missouri, E.U.A. Uma
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>

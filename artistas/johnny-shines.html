@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Johnny Shines</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>Johnny Shines foi um dos mais talentosos e influentes guitarristas e cantores de blues do século XX, cuja carreira abrangeu mais de seis décadas e deixou um legado duradouro no gênero. Nascido em 26 de abril de 1915, em Frayser, Tennessee, Shines cresceu imerso na rica tradição musical do Delta do Mississippi, onde foi exposto ao blues desde cedo. Ele aprendeu a tocar guitarra ainda jovem, inspirado por artistas como Blind Lemon Jefferson e Charley Patton.</p>
             <p>Shines começou a se apresentar profissionalmente na década de 1930, tocando em festas locais e juke joints. No entanto, foi seu encontro com o lendário Robert Johnson em 1935 que mudaria sua vida para sempre. Shines se tornou um dos poucos músicos a viajar e tocar regularmente com Johnson, e essa experiência teve um impacto profundo em seu estilo e abordagem musical. Ele aprendeu muito com Johnson, absorvendo suas técnicas de guitarra e sua maneira única de contar histórias através da música.</p>
@@ -201,5 +207,32 @@ Nascido em 26/04/15, Frayser, Tennessee, USA., falecido em 20/04/92. Aprendeu a 
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>

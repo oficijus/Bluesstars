@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Clara Ghimel</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>Clara, dona de um timbre vocal inconfundível, iniciou sua jornada musical na vibrante Salvador, Bahia, na década de 1980. Naquela época, conciliava os estudos universitários com a paixão pela música. &quot;Dividia meu tempo entre estudos universitários e ensaios musicais. Acompanhada por violão, costumava cantar músicas consideradas difíceis, sobretudo o repertório de Milton Nascimento, Lô Borges e de outros compositores do Clube da Esquina&quot;, recorda Clara, revelando suas primeiras influências na rica cena musical brasileira.</p>
             <p>À medida que aprofundava seus estudos em inglês, Clara mergulhou de corpo e alma no jazz e no blues. &quot;Naquele período não tinha paciência para a Bossa Nova, ou por qualquer outra vertente da MPB, embora fosse admiradora de Tom Jobim e Elis Regina. Não queria repetir algo já gravado e me encontrei no blues e na soul music&quot;, explica, demonstrando sua busca por uma identidade musical única e autêntica. Sua predileção se voltava para os gigantes da música norte-americana, como Aretha Franklin, Etta James, James Brown, Joni Mitchell, Mahalia Jackson, Ray Charles e Tina Turner, artistas que moldaram sua sonoridade e a inspiraram a explorar novas possibilidades vocais.</p>
@@ -189,5 +195,32 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>

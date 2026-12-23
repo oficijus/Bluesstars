@@ -84,6 +84,12 @@
 
           <h1 style="font-family:var(--font-display); font-size:clamp(2.1rem, 4vw, 3.2rem); margin:0 0 24px; line-height:1.08;">Dave Hole</h1>
 
+          
+          <div class="share-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px;">
+            <button type="button" class="pill" id="copyFbPostPageBtn" style="padding:7px 14px; border-color:var(--border-gold); color:var(--gold-light);">Copiar post p/ Facebook</button>
+            <button type="button" class="pill" id="copyLinkPageBtn" style="padding:7px 14px;">Copiar link</button>
+            <span id="shareToastPage" style="font-size:0.84rem; color:var(--gold-light); align-self:center; display:none;"></span>
+          </div>
           <div class="bio-text">
             <p>David Robert Hole (nascido Robert David Hole em 30 de março de 1948, em Heswall, Cheshire, Inglaterra) é um renomado guitarrista slide e cantor australiano, celebrado por seu estilo único que mistura rock and roll e blues. Sua carreira ganhou destaque internacional em 1990 com o lançamento de Short Fuse Blues, que chamou a atenção da gravadora americana Alligator Records. Dois de seus álbuns, Steel on Steel (1995) e Ticket to Chicago (1997), alcançaram as posições 13ª e 15ª, respectivamente, na parada Billboard Top Blues Albums. Seu sexto álbum, Under the Spell (1999), foi premiado como &quot;Melhor Álbum de Blues &amp; Roots&quot; no ARIA Music Awards daquele ano.</p>
             <p>Hole é reconhecido por sua técnica peculiar de tocar slide guitar, utilizando o dedo indicador em vez do mindinho, criando um som distinto e cheio de energia. Segundo o historiador de rock Ian McFarlane, ele é &quot;o guitarrista de blues mais aclamado da Austrália&quot;, destacando-se por suas apresentações vibrantes e uma série de álbuns que capturam a essência do blues moderno. No entanto, sua jornada até o reconhecimento foi longa, exigindo duas décadas de dedicação ao circuito australiano.</p>
@@ -207,5 +213,32 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+      const title = document.querySelector('h1')?.textContent?.trim() || '';
+      const cat = document.querySelector('.card-cat-tag')?.textContent?.trim() || 'Blues';
+      const bio = Array.from(document.querySelectorAll('.bio-text p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      const albums = Array.from(document.querySelectorAll('.disco-list li')).map(li => li.textContent.trim()).filter(Boolean);
+      const toast = document.getElementById('shareToastPage');
+      function notify(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'inline';
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      }
+      document.getElementById('copyLinkPageBtn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); notify('Link copiado!'); } catch { notify(url); }
+      });
+      document.getElementById('copyFbPostPageBtn')?.addEventListener('click', async () => {
+        const lines = ['🎸 ' + title + ' (' + cat + ')', '', bio];
+        if (albums.length) lines.push('', '💿 Discografia: ' + albums.slice(0, 8).join(' • ') + (albums.length > 8 ? ' ...' : ''));
+        lines.push('', '▶ Assista ao vídeo e veja a página completa: ' + url, '', '#Blues #InternetBluesStars #BluesStars');
+        try { await navigator.clipboard.writeText(lines.join('\n')); notify('Post pronto p/ Facebook copiado!'); } catch { notify('Erro ao copiar.'); }
+      });
+    })();
+  </script>
 </body>
 </html>
