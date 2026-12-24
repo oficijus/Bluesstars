@@ -1,11 +1,11 @@
 {
-  "totalArtists": 176,
+  "totalArtists": 430,
   "byCategory": {
-    "Internacional": 144,
+    "Internacional": 398,
     "Brasil": 29,
     "Argentina": 3
   },
-  "withVideo": 175,
+  "withVideo": 430,
   "collaborators": {
     "creator": "Nelson Prado Junior",
     "tribute": "Prof. Newton Prado",
