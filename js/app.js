@@ -276,6 +276,65 @@
       .join('');
   }
 
+  let fullArtistsPromise = null;
+  function ensureFullArtistsLoaded() {
+    if (fullArtistsPromise) return fullArtistsPromise;
+    fullArtistsPromise = fetch('data/artists.json')
+      .then(r => (r.ok ? r.json() : []))
+      .then(full => {
+        if (Array.isArray(full) && full.length) {
+          const map = new Map(full.map(a => [a.slug, a]));
+          state.artists = state.artists.map(a => map.get(a.slug) || a);
+        }
+        return state.artists;
+      })
+      .catch(() => state.artists);
+    return fullArtistsPromise;
+  }
+
+  let biblioPromise = null;
+  function ensureBiblioLoaded() {
+    if (biblioPromise) return biblioPromise;
+    biblioPromise = fetch('data/biblio.json')
+      .then(r => (r.ok ? r.json() : []))
+      .then(biblio => {
+        renderBiblio(biblio);
+        return biblio;
+      })
+      .catch(() => []);
+    return biblioPromise;
+  }
+
+  let dictPromise = null;
+  function ensureDictLoaded() {
+    if (dictPromise) return dictPromise;
+    dictPromise = fetch('data/encyclopedia.json')
+      .then(r => (r.ok ? r.json() : []))
+      .then(dict => {
+        state.dict = Array.isArray(dict) ? dict : [];
+        const dictTotal = $('dictTotalCount');
+        if (dictTotal && state.dict.length) dictTotal.textContent = state.dict.length;
+        applyDictFilters();
+        return state.dict;
+      })
+      .catch(() => []);
+    return dictPromise;
+  }
+
+  function renderArtistDisco(artist) {
+    const modalDisco = $('modalDisco');
+    if (!modalDisco) return;
+    if (Array.isArray(artist.discography) && artist.discography.length) {
+      modalDisco.innerHTML = `
+        <section class="discography-section" style="margin-top:28px; padding-top:22px; border-top:1px solid var(--border);">
+          <h3 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 12px; color:var(--gold-light);">Discografia selecionada (${artist.discography.length})</h3>
+          <ul class="disco-list">${artist.discography.map(al => `<li>${escapeHtml(al)}</li>`).join('')}</ul>
+        </section>`;
+    } else {
+      modalDisco.innerHTML = '';
+    }
+  }
+
   function openArtistModal(slug, updateHash = true) {
     const idx = state.artists.findIndex(a => a.slug === slug);
     if (idx === -1) return;
@@ -287,18 +346,21 @@
     catEl.textContent = artist.category;
     catEl.className = `card-cat-tag ${catClass(artist.category)}`;
     $('modalCountry').textContent = artist.country;
-    $('modalBio').innerHTML = formatBioHtml(artist.bio);
-    const modalDisco = $('modalDisco');
-    if (modalDisco) {
-      if (Array.isArray(artist.discography) && artist.discography.length) {
-        modalDisco.innerHTML = `
-          <section class="discography-section" style="margin-top:28px; padding-top:22px; border-top:1px solid var(--border);">
-            <h3 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 12px; color:var(--gold-light);">Discografia selecionada (${artist.discography.length})</h3>
-            <ul class="disco-list">${artist.discography.map(al => `<li>${escapeHtml(al)}</li>`).join('')}</ul>
-          </section>`;
-      } else {
-        modalDisco.innerHTML = '';
-      }
+
+    if (artist.bio) {
+      $('modalBio').innerHTML = formatBioHtml(artist.bio);
+      renderArtistDisco(artist);
+    } else {
+      $('modalBio').innerHTML = formatBioHtml(artist.excerpt || '') + '<p style="color:var(--text-subtle); font-size:0.9rem;">Carregando biografia completa…</p>';
+      renderArtistDisco(artist);
+      ensureFullArtistsLoaded().then(() => {
+        if (state.currentSlug !== slug) return;
+        const full = state.artists.find(a => a.slug === slug);
+        if (full && full.bio) {
+          $('modalBio').innerHTML = formatBioHtml(full.bio);
+          renderArtistDisco(full);
+        }
+      });
     }
     const fullBtn = $('fullPageBtn');
     if (fullBtn) fullBtn.href = `artistas/${encodeURIComponent(artist.slug)}.html`;
@@ -800,34 +862,58 @@
     }
   }
 
+  function setupDeferredData() {
+    const dictSec = $('dicionario');
+    const biblioSec = $('bibliografia');
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          if (entry.target === dictSec) ensureDictLoaded();
+          if (entry.target === biblioSec) ensureBiblioLoaded();
+          obs.unobserve(entry.target);
+        });
+      }, { rootMargin: '400px 0px' });
+      if (dictSec) obs.observe(dictSec);
+      if (biblioSec) obs.observe(biblioSec);
+    }
+
+    const warmUp = () => {
+      ensureDictLoaded();
+      ensureBiblioLoaded();
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(warmUp, { timeout: 2500 });
+    } else {
+      setTimeout(warmUp, 1500);
+    }
+  }
+
   async function init() {
     bindEvents();
     bindDictEvents();
     try {
-      const [artistsRes, metaRes, biblioRes, dictRes] = await Promise.all([
-        fetch('data/artists.json'),
-        fetch('data/meta.json'),
-        fetch('data/biblio.json').catch(() => null),
-        fetch('data/encyclopedia.json').catch(() => null)
+      const [artistsRes, metaRes] = await Promise.all([
+        fetch('data/artists-index.json').then(r => (r.ok ? r : fetch('data/artists.json'))),
+        fetch('data/meta.json')
       ]);
       state.artists = await artistsRes.json();
       const meta = await metaRes.json();
-      const biblio = biblioRes && biblioRes.ok ? await biblioRes.json() : [];
-      state.dict = dictRes && dictRes.ok ? await dictRes.json() : [];
 
       $('statTotal').textContent = meta.totalArtists;
       $('statVideos').textContent = meta.withVideo;
       $('statBrasil').textContent = meta.byCategory.Brasil;
-      const dictTotal = $('dictTotalCount');
-      if (dictTotal && state.dict.length) dictTotal.textContent = state.dict.length;
 
       renderSpotlight();
       renderFeaturedSections();
-      renderBiblio(biblio);
       renderCredits(meta);
       applyFilters();
-      applyDictFilters();
       handleInitialHash();
+
+      if (location.hash === '#dicionario') ensureDictLoaded();
+      if (location.hash === '#bibliografia') ensureBiblioLoaded();
+      setupDeferredData();
     } catch (err) {
       $('resultsCount').textContent = 'Erro ao carregar o acervo. Abra o site via servidor HTTP (ex.: npx serve ou hospedagem).';
       console.error(err);
