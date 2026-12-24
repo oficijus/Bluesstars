@@ -1075,7 +1075,11 @@
     "refs": [],
     "siteSlug": null,
     "hasBio": true,
-    "hasDiscography": true
+    "hasDiscography": true,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/BuddyMossGreeneCountyConvictCampCropped.jpg/960px-BuddyMossGreeneCountyConvictCampCropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "photoAuthor": "Jack Delano",
+    "photoLicense": "Public domain",
+    "photoSourceUrl": "https://commons.wikimedia.org/wiki/File:BuddyMossGreeneCountyConvictCampCropped.jpg"
   },
   {
     "slug": "bullmoose-jackson",
@@ -4469,7 +4473,7 @@
       "SAN FRANCISCO DAYS (1993)"
     ],
     "refs": [],
-    "siteSlug": "johnny-reno",
+    "siteSlug": null,
     "hasBio": true,
     "hasDiscography": true
   },
