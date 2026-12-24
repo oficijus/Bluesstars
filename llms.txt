@@ -1,0 +1,19 @@
+# Internet Blues Stars
+
+> O maior portal e enciclopédia brasileira dedicada ao universo do Blues: 427 artistas com biografias e vídeos selecionados, além de 487 verbetes no Dicionário do Blues (em português), bibliografia histórica dos anos 90 e a história da banda paulista Dr. Blues.
+
+## Seções Principais
+- [Portal Principal](https://bluesstars.com.br/): Página inicial com destaques, busca instantânea, enciclopédia A–Z de 427 artistas com vídeo e Dicionário do Blues.
+- [Dicionário do Blues (A–Z)](https://bluesstars.com.br/#dicionario): 487 verbetes históricos, 268 biografias traduzidas para português e discografias selecionadas.
+- [Bibliografia Histórica](https://bluesstars.com.br/#bibliografia): Acervo original de arquivos dos anos 90 preservados.
+- [Banda Dr. Blues](https://bluesstars.com.br/dr-blues.html): História da banda paulista idealizadora do projeto Internet Blues Stars.
+
+## Páginas Institucionais
+- [Sobre Nós](https://bluesstars.com.br/sobre.html): História do projeto criado nos anos 90 por Nelson Prado Junior em homenagem ao Prof. Newton Prado.
+- [Contato](https://bluesstars.com.br/contato.html): Canal oficial de contato (`contato@bluesstars.com.br`) para sugestões de artistas e correções.
+- [Jurídico, Privacidade e Créditos](https://bluesstars.com.br/juridico.html): Termos de uso, política de privacidade e atribuição de licenças Creative Commons.
+
+## Recursos para Agentes e Desenvolvedores
+- [Versão em Markdown da Home](https://bluesstars.com.br/index.md): Representação leve em Markdown do portal principal.
+- [Cartão MCP (SEP-1649)](https://bluesstars.com.br/.well-known/mcp/server-card.json): Metadados do servidor e ferramentas WebMCP expostas no navegador.
+- [Sitemap XML](https://bluesstars.com.br/sitemap.xml): Índice completo com todas as páginas do portal e dos 427 artistas.

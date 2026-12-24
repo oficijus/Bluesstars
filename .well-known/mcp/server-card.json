@@ -1,0 +1,71 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "internet-blues-stars",
+    "title": "Internet Blues Stars — Blues Encyclopedia",
+    "version": "1.0.0",
+    "description": "Portal e enciclopédia brasileira de Blues com 427 artistas com vídeo e 487 verbetes no Dicionário do Blues."
+  },
+  "endpoint": "https://bluesstars.com.br/",
+  "transport": {
+    "type": "webmcp",
+    "url": "https://bluesstars.com.br/"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "search_blues_artists",
+      "description": "Busca artistas de blues no acervo com vídeo e no Dicionário do Blues do Internet Blues Stars.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Nome do artista, banda ou termo de busca."
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "get_artist_details",
+      "description": "Obtém biografia, categoria, vídeo e discografia de um artista pelo slug ou nome.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Slug do artista (ex.: b-b-king, buddy-guy, andre-cristovam)."
+          }
+        },
+        "required": ["slug"]
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://bluesstars.com.br/data/artists-index.json",
+      "name": "Artists Index",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://bluesstars.com.br/data/encyclopedia.json",
+      "name": "Blues Dictionary (A-Z)",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://bluesstars.com.br/llms.txt",
+      "name": "llms.txt",
+      "mimeType": "text/plain"
+    }
+  ]
+}

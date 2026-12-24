@@ -920,5 +920,68 @@
     }
   }
 
+  function registerWebMCP() {
+    if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') {
+      return;
+    }
+    try {
+      navigator.modelContext.registerTool({
+        name: 'search_blues_artists',
+        description: 'Busca artistas de blues no acervo com vídeo e no Dicionário do Blues do Internet Blues Stars.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'Nome do artista, banda ou termo de busca.' }
+          },
+          required: ['query']
+        },
+        execute: async ({ query }) => {
+          const q = normalize(query || '');
+          await ensureDictLoaded();
+          const videoMatches = state.artists
+            .filter(a => normalize(a.name).includes(q) || normalize(a.excerpt).includes(q))
+            .slice(0, 10)
+            .map(a => ({ name: a.name, slug: a.slug, category: a.category, url: `https://bluesstars.com.br/artistas/${a.slug}.html` }));
+          const dictMatches = state.dict
+            .filter(d => normalize(d.name).includes(q))
+            .slice(0, 10)
+            .map(d => ({ name: d.name, slug: d.slug, hasBioPt: Boolean(d.bioPt), discographyCount: (d.discography || []).length }));
+          return { totalVideoMatches: videoMatches.length, videoMatches, dictMatches };
+        }
+      });
+
+      navigator.modelContext.registerTool({
+        name: 'get_artist_details',
+        description: 'Retorna biografia completa, vídeo e discografia de um artista pelo slug ou nome.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            slug: { type: 'string', description: 'Slug ou nome do artista (ex.: b-b-king, buddy-guy).' }
+          },
+          required: ['slug']
+        },
+        execute: async ({ slug }) => {
+          await ensureFullArtistsLoaded();
+          const key = normalize(slug || '');
+          const artist = state.artists.find(a => a.slug === slug || normalize(a.name) === key || normalize(a.name).includes(key));
+          if (!artist) return { error: 'Artista não encontrado no acervo com vídeo.' };
+          return {
+            name: artist.name,
+            slug: artist.slug,
+            category: artist.category,
+            country: artist.country,
+            youtubeUrl: artist.youtubeId ? `https://www.youtube.com/watch?v=${artist.youtubeId}` : null,
+            pageUrl: `https://bluesstars.com.br/artistas/${artist.slug}.html`,
+            bio: artist.bio || artist.excerpt,
+            discography: artist.discography || []
+          };
+        }
+      });
+    } catch (e) {
+      console.warn('WebMCP registration skipped:', e);
+    }
+  }
+
   init();
+  registerWebMCP();
 })();

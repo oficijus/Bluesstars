@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /.well-known/
+Allow: /llms.txt
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 Sitemap: https://bluesstars.com.br/sitemap.xml
