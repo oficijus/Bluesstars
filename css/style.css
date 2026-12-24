@@ -329,6 +329,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Featured Spotlight Card in Hero */
 .hero-spotlight {
   position: relative;
+  min-height: 430px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-card);
@@ -476,6 +477,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
+  min-height: 310px;
 }
 
 /* Filter Toolbar */
@@ -615,6 +617,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
+  min-height: 520px;
 }
 
 .artist-card {
