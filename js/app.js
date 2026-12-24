@@ -635,12 +635,14 @@
       card.className = 'dict-card';
       const preview = item.bioPt || item.bioEn || (item.refs && item.refs.length ? `Veja também: ${item.refs.join(', ')}` : (item.hasDiscography ? `${item.discography.length} registro(s) na discografia.` : 'Registro de referência no acervo histórico.'));
       card.innerHTML = `
+        ${item.photoUrl ? `<div class="dict-card-thumb"><img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name)}" loading="lazy"></div>` : ''}
         <h3>${escapeHtml(item.name)}</h3>
         <p>${escapeHtml(preview)}</p>
         <div class="dict-badges">
           ${item.hasBio || item.bioPt ? `<span class="mini-badge blue">${item.bioPt ? 'PT-BR' : 'Bio EN'}</span>` : ''}
           ${item.hasDiscography ? `<span class="mini-badge">${item.discography.length} álbum(ns)</span>` : ''}
           ${item.siteSlug ? `<span class="mini-badge gold">Com vídeo</span>` : ''}
+          ${item.photoUrl ? `<span class="mini-badge gold">Com foto</span>` : ''}
         </div>
       `;
       card.addEventListener('click', () => openDictModal(item));
@@ -677,6 +679,26 @@
     $('dictModalStyle').textContent = item.style ? `Estilo: ${item.style}` : '';
     const refsEl = $('dictModalRefs');
     refsEl.textContent = item.refs && item.refs.length ? `Ver também: ${item.refs.join(', ')}` : '';
+
+    const photoEl = $('dictModalPhoto');
+    if (photoEl) {
+      if (item.photoUrl) {
+        const author = escapeHtml(item.photoAuthor || 'Wikimedia Commons');
+        const license = escapeHtml(item.photoLicense || 'Creative Commons');
+        const srcUrl = escapeHtml(item.photoSourceUrl || 'https://commons.wikimedia.org/');
+        photoEl.innerHTML = `
+          <img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name)}" loading="lazy">
+          <figcaption>
+            Foto: <strong>${author}</strong> · Licença:
+            <a href="${srcUrl}" target="_blank" rel="noopener">${license}</a> (Wikimedia Commons)
+          </figcaption>
+        `;
+        photoEl.style.display = 'block';
+      } else {
+        photoEl.innerHTML = '';
+        photoEl.style.display = 'none';
+      }
+    }
 
     const bioText = item.bioPt || item.bioEn;
     $('dictModalBio').innerHTML = bioText
